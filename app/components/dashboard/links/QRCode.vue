@@ -19,7 +19,9 @@ const options = {
   imageOptions: { hideBackgroundDots: true, imageSize: 0.4, margin: 2 },
   dotsOptions: { type: 'dots' as const, color: '#000000' },
   backgroundOptions: { color: '#ffffff' },
-  image: props.image,
+  // Sinova: our own icon, served from this domain. The favicon service sends no CORS header, so the library
+  // could not embed it and drew an empty code.
+  image: '/qr-logo.png',
   cornersSquareOptions: { type: 'extra-rounded' as const, color: '#000000' },
   cornersDotOptions: { type: 'dot' as const, color: '#000000' },
 }
@@ -41,7 +43,17 @@ watch(color, (newColor) => {
 
 function downloadQRCode() {
   const slug = props.data.split('/').pop()
-  qrCode.download({
+  // Sinova: download at 1024px (the preview is 256px), sharp enough for print.
+  const big = new QRCodeStyling({
+    ...options,
+    width: 1024,
+    height: 1024,
+    margin: 40,
+    dotsOptions: { type: 'dots' as const, color: color.value },
+    cornersSquareOptions: { type: 'extra-rounded' as const, color: color.value },
+    cornersDotOptions: { type: 'dot' as const, color: color.value },
+  })
+  big.download({
     extension: 'png',
     name: `qr_${slug}`,
   })
